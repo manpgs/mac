@@ -17,7 +17,7 @@
 <main class="manual-text">
 <section class="Sh">
 <h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
-<p class="Pp">curl_multi_poll - polls on all easy handles in a multi handle</p>
+<p class="Pp">curl_multi_poll - poll on all easy handles in a multi handle</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
@@ -76,12 +76,20 @@ CURLMcode curl_multi_poll(CURLM *multi_handle,
 </dl>
 </section>
 <section class="Sh">
+<h2 class="Sh" id="PROTOCOLS"><a class="permalink" href="#PROTOCOLS">PROTOCOLS</a></h2>
+<p class="Pp">This functionality affects all supported protocols</p>
+</section>
+<section class="Sh">
 <h2 class="Sh" id="EXAMPLE"><a class="permalink" href="#EXAMPLE">EXAMPLE</a></h2>
-<pre>int main(void)
+<pre>extern void handle_fd(int);
+int main(void)
 {
   CURL *easy_handle;
   CURLM *multi_handle;
   int still_running = 0;
+  int myfd = 2; /* this is our own file descriptor */
+  multi_handle = curl_multi_init();
+  easy_handle = curl_easy_init();
   /* add the individual easy handle */
   curl_multi_add_handle(multi_handle, easy_handle);
   do {
@@ -89,8 +97,17 @@ CURLMcode curl_multi_poll(CURLM *multi_handle,
     int numfds;
     mc = curl_multi_perform(multi_handle, &amp;still_running);
     if(mc == CURLM_OK) {
-      /* wait for activity or timeout */
-      mc = curl_multi_poll(multi_handle, NULL, 0, 1000, &amp;numfds);
+      struct curl_waitfd myown;
+      myown.fd = myfd;
+      myown.events = CURL_WAIT_POLLIN; /* wait for input */
+      myown.revents = 0; /* clear it */
+      /* wait for activity on curl's descriptors or on our own,
+         or timeout */
+      mc = curl_multi_poll(multi_handle, &amp;myown, 1, 1000, &amp;numfds);
+      if(myown.revents) {
+        /* did our descriptor receive an event? */
+        handle_fd(myfd);
+      }
     }
     if(mc != CURLM_OK) {
       fprintf(stderr, &quot;curl_multi failed, code %d.\n&quot;, mc);
@@ -102,13 +119,14 @@ CURLMcode curl_multi_poll(CURLM *multi_handle,
 </section>
 <section class="Sh">
 <h2 class="Sh" id="AVAILABILITY"><a class="permalink" href="#AVAILABILITY">AVAILABILITY</a></h2>
-<p class="Pp">Added in 7.66.0.</p>
+<p class="Pp">Added in curl 7.66.0</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="RETURN_VALUE"><a class="permalink" href="#RETURN_VALUE">RETURN
   VALUE</a></h2>
-<p class="Pp">CURLMcode type, general libcurl multi interface error code. See
-    <i>libcurl-errors(3)</i></p>
+<p class="Pp">This function returns a CURLMcode indicating success or error.</p>
+<p class="Pp">CURLM_OK (0) means everything was OK, non-zero means an error
+    occurred, see <i>libcurl-errors(3)</i>.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -118,7 +136,8 @@ CURLMcode curl_multi_poll(CURLM *multi_handle,
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left"><a href="..">libcurl</a></span> <span class="foot-date">March 12
-  2024</span> <span class="foot-right">curl_multi_poll(3)</span></div>
+  line"><span class="foot-left"><a href="..">libcurl</a></span>
+  <span class="foot-date">2026-05-27</span>
+  <span class="foot-right">curl_multi_poll(3)</span></div>
 </body>
 </html>

@@ -55,11 +55,13 @@ CURLcode curl_easy_setopt(CURL *handle, CURLOPT_TRAILERFUNCTION,
 </section>
 <section class="Sh">
 <h2 class="Sh" id="PROTOCOLS"><a class="permalink" href="#PROTOCOLS">PROTOCOLS</a></h2>
-<p class="Pp">HTTP</p>
+<p class="Pp">This functionality affects http only</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="EXAMPLE"><a class="permalink" href="#EXAMPLE">EXAMPLE</a></h2>
-<pre>static int trailer_cb(struct curl_slist **tr, void *data)
+<pre>extern size_t read_cb(char *ptr, size_t size,
+                      size_t nmemb, void *userdata);
+static int trailer_cb(struct curl_slist **tr, void *data)
 {
   /* libcurl frees the list */
   *tr = curl_slist_append(*tr, &quot;My-super-awesome-trailer: trailer-stuff&quot;);
@@ -73,10 +75,10 @@ int main(void)
     /* Set the URL of the request */
     curl_easy_setopt(curl, CURLOPT_URL, &quot;https://example.com/&quot;);
     /* Now set it as a put */
-    curl_easy_setopt(curl, CURLOPT_PUT, 1L);
+    curl_easy_setopt(curl, CURLOPT_UPLOAD, 1L);
     /* Assuming we have a function that returns the data to be pushed
        Let that function be read_cb */
-    curl_easy_setopt(curl, CURLOPT_READFUNCTION, trailer_cb);
+    curl_easy_setopt(curl, CURLOPT_READFUNCTION, read_cb);
     struct curl_slist *headers = NULL;
     headers = curl_slist_append(headers, &quot;Trailer: My-super-awesome-trailer&quot;);
     res = curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
@@ -91,13 +93,15 @@ int main(void)
 </section>
 <section class="Sh">
 <h2 class="Sh" id="AVAILABILITY"><a class="permalink" href="#AVAILABILITY">AVAILABILITY</a></h2>
-<p class="Pp">This option was added in curl 7.64.0 and is present if HTTP
-    support is enabled.</p>
+<p class="Pp">Added in curl 7.64.0</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="RETURN_VALUE"><a class="permalink" href="#RETURN_VALUE">RETURN
   VALUE</a></h2>
-<p class="Pp">Returns CURLE_OK.</p>
+<p class="Pp"><i>curl_easy_setopt(3)</i> returns a CURLcode indicating success
+    or error.</p>
+<p class="Pp">CURLE_OK (0) means everything was OK, non-zero means an error
+    occurred, see <i>libcurl-errors(3)</i>.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -106,7 +110,8 @@ int main(void)
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left"><a href="..">libcurl</a></span> <span class="foot-date">March 12
-  2024</span> <span class="foot-right">CURLOPT_TRAILERFUNCTION(3)</span></div>
+  line"><span class="foot-left"><a href="..">libcurl</a></span>
+  <span class="foot-date">2026-05-27</span>
+  <span class="foot-right">CURLOPT_TRAILERFUNCTION(3)</span></div>
 </body>
 </html>

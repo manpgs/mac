@@ -29,7 +29,7 @@ CURLMcode curl_multi_setopt(CURLM *handle, CURLMOPT_TIMERDATA, void *pointer);</
 <p class="Pp">A data <b>pointer</b> to pass to the timer callback set with the
     <i>CURLMOPT_TIMERFUNCTION(3)</i> option.</p>
 <p class="Pp">This pointer is not touched by libcurl but is only be passed in to
-    the timer callbacks's <b>clientp</b> argument.</p>
+    the timer callback's <b>clientp</b> argument.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="DEFAULT"><a class="permalink" href="#DEFAULT">DEFAULT</a></h2>
@@ -37,7 +37,7 @@ CURLMcode curl_multi_setopt(CURLM *handle, CURLMOPT_TIMERDATA, void *pointer);</
 </section>
 <section class="Sh">
 <h2 class="Sh" id="PROTOCOLS"><a class="permalink" href="#PROTOCOLS">PROTOCOLS</a></h2>
-<p class="Pp">All</p>
+<p class="Pp">This functionality affects all supported protocols</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="EXAMPLE"><a class="permalink" href="#EXAMPLE">EXAMPLE</a></h2>
@@ -46,14 +46,15 @@ CURLMcode curl_multi_setopt(CURLM *handle, CURLMOPT_TIMERDATA, void *pointer);</
 };
 static int timerfunc(CURLM *multi, long timeout_ms, void *clientp)
 {
- struct priv *mydata = clientp;
- printf(&quot;our ptr: %p\n&quot;, mydata-&gt;custom);
- if(timeout_ms) {
-   /* this is the new single timeout to wait for */
- }
- else {
-   /* delete the timeout, nothing to wait for now */
- }
+  struct priv *mydata = clientp;
+  printf(&quot;our ptr: %p\n&quot;, mydata-&gt;custom);
+  if(timeout_ms &gt;= 0) {
+    /* this is the new single timeout to wait for */
+  }
+  else {
+    /* delete the timeout, nothing to wait for now */
+  }
+  return 0;
 }
 int main(void)
 {
@@ -65,13 +66,15 @@ int main(void)
 </section>
 <section class="Sh">
 <h2 class="Sh" id="AVAILABILITY"><a class="permalink" href="#AVAILABILITY">AVAILABILITY</a></h2>
-<p class="Pp">Added in 7.16.0</p>
+<p class="Pp">Added in curl 7.16.0</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="RETURN_VALUE"><a class="permalink" href="#RETURN_VALUE">RETURN
   VALUE</a></h2>
-<p class="Pp">Returns CURLM_OK if the option is supported, and
-    CURLM_UNKNOWN_OPTION if not.</p>
+<p class="Pp"><i>curl_multi_setopt(3)</i> returns a CURLMcode indicating success
+    or error.</p>
+<p class="Pp">CURLM_OK (0) means everything was OK, non-zero means an error
+    occurred, see <i>libcurl-errors(3)</i>.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -81,7 +84,8 @@ int main(void)
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left"><a href="..">libcurl</a></span> <span class="foot-date">March 12
-  2024</span> <span class="foot-right">CURLMOPT_TIMERDATA(3)</span></div>
+  line"><span class="foot-left"><a href="..">libcurl</a></span>
+  <span class="foot-date">2026-05-27</span>
+  <span class="foot-right">CURLMOPT_TIMERDATA(3)</span></div>
 </body>
 </html>

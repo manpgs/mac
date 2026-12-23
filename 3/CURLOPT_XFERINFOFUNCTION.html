@@ -51,10 +51,11 @@ CURLcode curl_easy_setopt(CURL *handle, CURLOPT_XFERINFOFUNCTION,
     zero (like if you only download data, the upload size remains 0). Many times
     the callback is called one or more times first, before it knows the data
     sizes so a program must be made to handle that.</p>
+<p class="Pp">Return zero from the callback if everything is fine.</p>
+<p class="Pp">Return 1 from this callback to make libcurl abort the transfer and
+    return <i>CURLE_ABORTED_BY_CALLBACK</i>.</p>
 <p class="Pp">If your callback function returns CURL_PROGRESSFUNC_CONTINUE it
     makes libcurl to continue executing the default progress function.</p>
-<p class="Pp">Returning any other non-zero value from this callback makes
-    libcurl abort the transfer and return <i>CURLE_ABORTED_BY_CALLBACK</i>.</p>
 <p class="Pp">If you transfer data with the multi interface, this function is
     not called during periods of idleness unless you call the appropriate
     libcurl function that performs transfers.</p>
@@ -63,12 +64,12 @@ CURLcode curl_easy_setopt(CURL *handle, CURLOPT_XFERINFOFUNCTION,
 </section>
 <section class="Sh">
 <h2 class="Sh" id="DEFAULT"><a class="permalink" href="#DEFAULT">DEFAULT</a></h2>
-<p class="Pp">By default, libcurl has an internal progress meter. That is rarely
-    wanted by users.</p>
+<p class="Pp">NULL - use the internal progress meter. That is rarely wanted by
+    users.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="PROTOCOLS"><a class="permalink" href="#PROTOCOLS">PROTOCOLS</a></h2>
-<p class="Pp">All</p>
+<p class="Pp">This functionality affects all supported protocols</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="EXAMPLE"><a class="permalink" href="#EXAMPLE">EXAMPLE</a></h2>
@@ -76,11 +77,11 @@ CURLcode curl_easy_setopt(CURL *handle, CURLOPT_XFERINFOFUNCTION,
   char *private;
   size_t size;
 };
-static size_t progress_callback(void *clientp,
-                                curl_off_t dltotal,
-                                curl_off_t dlnow,
-                                curl_off_t ultotal,
-                                curl_off_t ulnow)
+static int xferinfo_callback(void *clientp,
+                             curl_off_t dltotal,
+                             curl_off_t dlnow,
+                             curl_off_t ultotal,
+                             curl_off_t ulnow)
 {
   struct progress *memory = clientp;
   printf(&quot;my ptr: %p\n&quot;, memory-&gt;private);
@@ -94,19 +95,23 @@ int main(void)
     struct progress data;
     /* pass struct to callback  */
     curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &amp;data);
-    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, progress_callback);
+    /* enable progress callback getting called */
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, xferinfo_callback);
   }
 }</pre>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="AVAILABILITY"><a class="permalink" href="#AVAILABILITY">AVAILABILITY</a></h2>
-<p class="Pp">Added in 7.32.0. This callback replaces
-    <i>CURLOPT_PROGRESSFUNCTION(3)</i></p>
+<p class="Pp">Added in curl 7.32.0</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="RETURN_VALUE"><a class="permalink" href="#RETURN_VALUE">RETURN
   VALUE</a></h2>
-<p class="Pp">Returns CURLE_OK.</p>
+<p class="Pp"><i>curl_easy_setopt(3)</i> returns a CURLcode indicating success
+    or error.</p>
+<p class="Pp">CURLE_OK (0) means everything was OK, non-zero means an error
+    occurred, see <i>libcurl-errors(3)</i>.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -115,7 +120,8 @@ int main(void)
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left"><a href="..">libcurl</a></span> <span class="foot-date">March 12
-  2024</span> <span class="foot-right">CURLOPT_XFERINFOFUNCTION(3)</span></div>
+  line"><span class="foot-left"><a href="..">libcurl</a></span>
+  <span class="foot-date">2026-05-27</span>
+  <span class="foot-right">CURLOPT_XFERINFOFUNCTION(3)</span></div>
 </body>
 </html>

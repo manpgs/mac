@@ -35,7 +35,10 @@ CURLcode curl_easy_getinfo(CURL *handle, CURLINFO_SSL_VERIFYRESULT,
 </section>
 <section class="Sh">
 <h2 class="Sh" id="PROTOCOLS"><a class="permalink" href="#PROTOCOLS">PROTOCOLS</a></h2>
-<p class="Pp">All using TLS</p>
+<p class="Pp">This functionality affects all TLS based protocols: HTTPS, FTPS,
+    IMAPS, POP3S, SMTPS etc.</p>
+<p class="Pp">This option works only with the following TLS backends: GnuTLS and
+    OpenSSL</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="EXAMPLE"><a class="permalink" href="#EXAMPLE">EXAMPLE</a></h2>
@@ -47,25 +50,32 @@ CURLcode curl_easy_getinfo(CURL *handle, CURLINFO_SSL_VERIFYRESULT,
     long verifyresult;
     curl_easy_setopt(curl, CURLOPT_URL, &quot;https://example.com&quot;);
     res = curl_easy_perform(curl);
-    if(res)
+    if(res) {
       printf(&quot;error: %s\n&quot;, curl_easy_strerror(res));
-    curl_easy_getinfo(curl, CURLINFO_SSL_VERIFYRESULT, &amp;verifyresult);
-    printf(&quot;The peer verification said %s\n&quot;, verifyresult?
-           &quot;BAAAD&quot;:&quot;fine&quot;);
+      curl_easy_cleanup(curl);
+      return 1;
+    }
+    res = curl_easy_getinfo(curl, CURLINFO_SSL_VERIFYRESULT,
+                            &amp;verifyresult);
+    if(!res) {
+      printf(&quot;The peer verification said %s\n&quot;,
+             (verifyresult ? &quot;bad&quot; : &quot;fine&quot;));
+    }
     curl_easy_cleanup(curl);
   }
 }</pre>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="AVAILABILITY"><a class="permalink" href="#AVAILABILITY">AVAILABILITY</a></h2>
-<p class="Pp">Added in 7.5. Only set by the OpenSSL/libressl/boringssl and
-    GnuTLS backends.</p>
+<p class="Pp">Added in curl 7.5</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="RETURN_VALUE"><a class="permalink" href="#RETURN_VALUE">RETURN
   VALUE</a></h2>
-<p class="Pp">Returns CURLE_OK if the option is supported, and
-    CURLE_UNKNOWN_OPTION if not.</p>
+<p class="Pp"><i>curl_easy_getinfo(3)</i> returns a CURLcode indicating success
+    or error.</p>
+<p class="Pp">CURLE_OK (0) means everything was OK, non-zero means an error
+    occurred, see <i>libcurl-errors(3)</i>.</p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
@@ -75,7 +85,8 @@ CURLcode curl_easy_getinfo(CURL *handle, CURLINFO_SSL_VERIFYRESULT,
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left"><a href="..">libcurl</a></span> <span class="foot-date">March 12
-  2024</span> <span class="foot-right">CURLINFO_SSL_VERIFYRESULT(3)</span></div>
+  line"><span class="foot-left"><a href="..">libcurl</a></span>
+  <span class="foot-date">2026-05-27</span>
+  <span class="foot-right">CURLINFO_SSL_VERIFYRESULT(3)</span></div>
 </body>
 </html>
